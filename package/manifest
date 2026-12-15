@@ -1,0 +1,16 @@
+appname               = trackout
+version               = 1.0.0
+display_name          = 音轨导出
+desc                  = 在 NAS 本地批量把视频提取为 MP3 / M4A / FLAC / WAV，支持目录扫描与本地歌名标签。
+source                = thirdparty
+platform              = x86
+maintainer            = fn-trackout contributors
+distributor           = fn-trackout contributors
+os_min_version        = 1.2.1202
+desktop_uidir         = ui
+desktop_applaunchname = trackout.main
+micro_app             = true
+ctl_stop              = true
+checkport             = false
+disable_authorization_path = false
+changelog             = M2：字幕歌词、原生文件选择、预设、历史记录、安装向导与本地 API。

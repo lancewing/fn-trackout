@@ -1,0 +1,21 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Dependencies and generated frontend output
+node_modules/
+frontend/dist/
+package/app/ui/public/
+
+# Build artifacts and downloaded binaries
+build/
+*.fpk
+
+# Local test materials (not part of the repository)
+sample/
+
+# Local secrets
+.env
+.env.*

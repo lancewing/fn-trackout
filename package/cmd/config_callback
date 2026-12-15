@@ -1,0 +1,85 @@
+#!/bin/bash
+
+### This script is called after the user change environment variables in application setting page.
+### Persist wizard defaults under $TRIM_PKGVAR for cmd/trackout to read.
+
+LOG_FILE="${TRIM_TEMP_LOGFILE:-${TRIM_PKGVAR:-/tmp}/trackout-wizard.log}"
+
+fail() {
+    printf '%s - %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE" 2>/dev/null || true
+    exit 1
+}
+
+write_setting() {
+    local path="$1" value="$2" tmp
+    mkdir -p "$(dirname "$path")" || fail "无法创建配置目录: $(dirname "$path")"
+    tmp="${path}.wizard.$$"
+    printf '%s\n' "$value" > "$tmp" || fail "无法写入配置: $path"
+    mv -f "$tmp" "$path" || fail "无法保存配置: $path"
+}
+
+canonical_dir() {
+    local path="$1"
+    [ -d "$path" ] || return 1
+    (cd "$path" 2>/dev/null && pwd -P)
+}
+
+allowed_output() {
+    local candidate="$1" allowed real
+    local -a candidates
+    local IFS=:
+    read -ra candidates <<< "${TRIM_DATA_SHARE_PATHS:-}:${TRIM_DATA_ACCESSIBLE_PATHS:-}"
+    for allowed in "${candidates[@]}"; do
+        [ -n "$allowed" ] || continue
+        real="$(canonical_dir "$allowed")" || continue
+        case "$candidate" in
+            "$real"|"$real"/*) return 0 ;;
+        esac
+    done
+    return 1
+}
+
+validate_output() {
+    local input="$1" real
+    case "$input" in
+        /*) ;;
+        *) fail "默认输出目录必须是绝对路径: $input" ;;
+    esac
+    case "$input" in
+        *"/../"*|*"/..") fail "默认输出目录不能包含 ..: $input" ;;
+    esac
+    real="$(canonical_dir "$input")" || fail "默认输出目录不存在或不可访问: $input"
+    allowed_output "$real" || fail "默认输出目录不在授权目录内: $input"
+    printf '%s\n' "$real"
+}
+
+[ -n "${TRIM_PKGVAR:-}" ] || fail "TRIM_PKGVAR 未设置，无法保存向导配置"
+
+# An empty output field in the settings page means: keep the current value.
+if [ -n "${wizard_default_output:-}" ]; then
+    output="$(validate_output "$wizard_default_output")" || exit 1
+    write_setting "$TRIM_PKGVAR/default_output" "$output"
+fi
+
+case "${wizard_default_format:-}" in
+    "") ;;
+    mp3|m4a|flac|wav) write_setting "$TRIM_PKGVAR/default_format" "$wizard_default_format" ;;
+    *) fail "默认输出格式无效: $wizard_default_format" ;;
+esac
+
+if [ -z "${wizard_concurrency:-}" ]; then
+    exit 0
+fi
+concurrency="${wizard_concurrency}"
+if [ "$concurrency" = "0" ]; then
+    case "${TRIM_SYS_ARCH:-}" in
+        *arm*|*aarch64*) concurrency=1 ;;
+        *) concurrency=2 ;;
+    esac
+fi
+case "$concurrency" in
+    1|2|3|4|5|6|7|8) write_setting "$TRIM_PKGVAR/concurrency" "$concurrency" ;;
+    *) fail "并发数必须是 1-8: $concurrency" ;;
+esac
+
+exit 0

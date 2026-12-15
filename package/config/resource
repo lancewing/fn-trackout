@@ -1,0 +1,16 @@
+{
+  "api-scope": [
+    "trim.file.userAccess",
+    "trim.file.userAcl"
+  ],
+  "data-share": {
+    "shares": [
+      {
+        "name": "trackout"
+      },
+      {
+        "name": "trackout/data"
+      }
+    ]
+  }
+}

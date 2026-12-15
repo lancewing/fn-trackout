@@ -1,0 +1,106 @@
+#!/bin/bash
+
+LOG_FILE="${TRIM_PKGVAR:-/tmp}/trackout-service.log"
+PID_FILE="${TRIM_PKGVAR:-/tmp}/trackout.pid"
+BIN="${TRIM_APPDEST:-}/trackout"
+SOCKET="${TRIM_APPDEST:-}/app.sock"
+ERR_LOG="${TRIM_TEMP_LOGFILE:-$LOG_FILE}"
+
+mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || true
+
+log_msg() {
+    printf '%s - %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+fail() {
+    printf '%s\n' "$1" > "$ERR_LOG" 2>/dev/null || true
+    log_msg "ERROR: $1"
+    exit 1
+}
+
+check_process() {
+    local pid="$1"
+    [ -n "$pid" ] || return 1
+    kill -0 "$pid" 2>/dev/null
+}
+
+read_pid() {
+    [ -r "$PID_FILE" ] || return 1
+    head -n 1 "$PID_FILE" | tr -d '[:space:]'
+}
+
+status() {
+    local pid
+    pid="$(read_pid)"
+    if [ -n "$pid" ] && check_process "$pid"; then
+        return 0
+    fi
+    rm -f "$PID_FILE" 2>/dev/null || true
+    return 1
+}
+
+start_process() {
+    if status; then
+        log_msg "Trackout is already running"
+        return 0
+    fi
+
+    [ -n "${TRIM_PKGVAR:-}" ] || fail "TRIM_PKGVAR 未设置，无法确定数据目录"
+    [ -x "$BIN" ] || fail "找不到应用二进制: $BIN"
+
+    mkdir -p "$TRIM_PKGVAR" || fail "无法创建数据目录: $TRIM_PKGVAR"
+    rm -f "$SOCKET" 2>/dev/null || true
+
+    log_msg "Starting trackout: $BIN --socket $SOCKET"
+    "$BIN" --socket "$SOCKET" >> "$LOG_FILE" 2>&1 &
+    local pid=$!
+    printf '%s' "$pid" > "$PID_FILE" || fail "无法写入 PID 文件: $PID_FILE"
+
+    sleep 1
+    if ! check_process "$pid"; then
+        rm -f "$PID_FILE" 2>/dev/null || true
+        fail "应用启动失败，请查看日志: $LOG_FILE"
+    fi
+    log_msg "Trackout started, pid=$pid"
+    return 0
+}
+
+stop_process() {
+    log_msg "Stopping trackout"
+    local pid
+    pid="$(read_pid)"
+    if [ -n "$pid" ] && check_process "$pid"; then
+        kill -TERM "$pid" >> "$LOG_FILE" 2>&1 || true
+        local count=0
+        while check_process "$pid" && [ "$count" -lt 10 ]; do
+            sleep 1
+            count=$((count + 1))
+        done
+        if check_process "$pid"; then
+            log_msg "Force stopping pid=$pid"
+            kill -KILL "$pid" >> "$LOG_FILE" 2>&1 || true
+        fi
+    fi
+    rm -f "$PID_FILE" "$SOCKET" "${TRIM_PKGVAR:-/tmp}/local-api.sock" 2>/dev/null || true
+    log_msg "Trackout stopped"
+    return 0
+}
+
+case "$1" in
+    start)
+        start_process
+        ;;
+    stop)
+        stop_process
+        ;;
+    status)
+        if status; then
+            exit 0
+        else
+            exit 3
+        fi
+        ;;
+    *)
+        fail "未知生命周期命令: $1"
+        ;;
+esac

@@ -1,0 +1,57 @@
+[
+  {
+    "stepTitle": "音轨导出设置",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "修改默认输出目录、格式或并发数后，请重启应用使新默认值生效。三项均留空表示保留当前值；输出目录必须位于应用已授权的共享目录内。"
+      },
+      {
+        "type": "text",
+        "field": "wizard_default_output",
+        "label": "默认输出目录",
+        "helpText": "填写已授权共享目录内的绝对路径；留空表示保留当前设置。",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^(/.*)?$",
+            "message": "默认输出目录必须是绝对路径"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "field": "wizard_default_format",
+        "label": "默认输出格式",
+        "helpText": "留空表示保留当前值；转换页面会以此格式预填，提交前仍可单独修改。",
+        "initValue": "",
+        "options": [
+          { "label": "保留当前值", "value": "" },
+          { "label": "MP3", "value": "mp3" },
+          { "label": "M4A", "value": "m4a" },
+          { "label": "FLAC", "value": "flac" },
+          { "label": "WAV", "value": "wav" }
+        ]
+      },
+      {
+        "type": "select",
+        "field": "wizard_concurrency",
+        "label": "并发数",
+        "helpText": "留空表示保留当前值；“自动”会按架构使用 ARM=1、x86=2，范围 1–8。",
+        "initValue": "",
+        "options": [
+          { "label": "保留当前值", "value": "" },
+          { "label": "自动（ARM=1，x86=2）", "value": "0" },
+          { "label": "1", "value": "1" },
+          { "label": "2", "value": "2" },
+          { "label": "3", "value": "3" },
+          { "label": "4", "value": "4" },
+          { "label": "5", "value": "5" },
+          { "label": "6", "value": "6" },
+          { "label": "7", "value": "7" },
+          { "label": "8", "value": "8" }
+        ]
+      }
+    ]
+  }
+]
