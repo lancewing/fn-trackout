@@ -21,20 +21,28 @@
 
 ## 安装
 
-从 GitHub Release 下载对应架构的 FPK 与 `.sha256` 校验文件，上传到 NAS 后执行：
+### 应用中心手动安装（推荐）
+
+1. 从 GitHub Release 下载对应架构的 FPK 及其 `.sha256` 校验文件。
+2. 如需校验完整性，在文件所在目录执行 `sha256sum -c "trackout_${VERSION}_x86.fpk.sha256"`（`VERSION` 换成实际版本号）。
+3. 打开 fnOS 应用中心，通过「手动安装」入口选择下载的 FPK 完成安装。若应用中心未显示该入口，请先在 NAS 上执行 `appcenter-cli manual-install enable`。
+4. 安装向导会要求确认默认输出目录、默认格式和并发数；输出目录必须是已授权共享目录内的绝对路径。
+
+ARM 设备下载 `trackout_${VERSION}_arm.fpk` 及其校验文件。安装后在 fnOS 桌面打开「音轨导出」即可，通过统一网关访问。HTTP（5666）与 HTTPS（5667）门户均可使用。
+
+### 命令行安装（可选）
+
+习惯命令行时，把 FPK 上传到 NAS 后执行：
 
 ```bash
 VERSION="<发布版本号>"
 sha256sum -c "trackout_${VERSION}_x86.fpk.sha256"
-appcenter-cli manual-install enable
 appcenter-cli install-fpk "trackout_${VERSION}_x86.fpk" -v 1
 appcenter-cli start trackout
 appcenter-cli status trackout
 ```
 
-ARM 设备改用 `"trackout_${VERSION}_arm.fpk"` 及其校验文件。安装向导会要求确认默认输出目录、默认格式和并发数；输出目录必须是已授权共享目录内的绝对路径。
-
-安装后在 fnOS 桌面打开「音轨导出」，通过统一网关访问。HTTP（5666）与 HTTPS（5667）门户均可使用。
+ARM 设备改用 `"trackout_${VERSION}_arm.fpk"` 及其校验文件。
 
 ## 使用流程
 
