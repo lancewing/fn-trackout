@@ -275,9 +275,17 @@ func (g *PathGuard) ValidateSourceForOwner(owner, input string) (string, error) 
 	return path, nil
 }
 
-// ValidateOutputDir resolves an existing, writable output directory.
+// ValidateOutputDir resolves an existing, writable output directory using
+// application roots only.
 func (g *PathGuard) ValidateOutputDir(input string) (string, error) {
-	path, err := g.Resolve(input)
+	return g.ValidateOutputDirForOwner("", input)
+}
+
+// ValidateOutputDirForOwner resolves an existing, writable output directory,
+// accepting both application roots and directories granted to this NAS user
+// through the native picker (same whitelist as source paths).
+func (g *PathGuard) ValidateOutputDirForOwner(owner, input string) (string, error) {
+	path, err := g.ResolveForOwner(owner, input)
 	if err != nil {
 		return "", err
 	}

@@ -350,7 +350,7 @@ func handleResultFile(w http.ResponseWriter, r *http.Request, mgr *Manager, guar
 		writeError(w, http.StatusForbidden, fmt.Errorf("只能下载自己任务的已生成结果"))
 		return
 	}
-	resolved, err := guard.Resolve(requested)
+	resolved, err := guard.ResolveForOwner(requestUser(r), requested)
 	if err != nil {
 		writeError(w, http.StatusForbidden, err)
 		return

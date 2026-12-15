@@ -1,5 +1,5 @@
 appname               = trackout
-version               = 1.0.0
+version               = 1.0.1
 display_name          = 音轨导出
 desc                  = 在 NAS 本地批量把视频提取为 MP3 / M4A / FLAC / WAV，支持目录扫描与本地歌名标签。
 source                = thirdparty

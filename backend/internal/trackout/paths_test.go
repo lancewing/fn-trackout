@@ -95,6 +95,26 @@ func TestValidateOutputDir(t *testing.T) {
 	}
 }
 
+func TestValidateOutputDirForOwnerAcceptsGrant(t *testing.T) {
+	_, guard := setupTree(t)
+	grantedDir := t.TempDir()
+
+	if _, err := guard.ValidateOutputDir(grantedDir); err == nil {
+		t.Fatal("global guard should not accept a per-user output grant")
+	}
+	if _, err := guard.ValidateOutputDirForOwner("ownerA", grantedDir); err == nil {
+		t.Fatal("ungranted owner should not use the output directory")
+	}
+
+	guard.GrantPaths("ownerA", []string{grantedDir})
+	if _, err := guard.ValidateOutputDirForOwner("ownerA", grantedDir); err != nil {
+		t.Fatalf("granted output directory rejected: %v", err)
+	}
+	if _, err := guard.ValidateOutputDirForOwner("ownerB", grantedDir); err == nil {
+		t.Fatal("other owner should not use the granted output directory")
+	}
+}
+
 func TestGrantsAreOwnerScoped(t *testing.T) {
 	_, guard := setupTree(t)
 	grantedDir := t.TempDir()

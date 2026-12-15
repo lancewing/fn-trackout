@@ -297,7 +297,7 @@ func (m *Manager) AddTasks(owner string, req CreateTasksRequest) ([]Task, error)
 	if outputInput == "" {
 		return nil, fmt.Errorf("未设置默认输出目录，请选择输出目录")
 	}
-	outputDir, err := m.guard.ValidateOutputDir(outputInput)
+	outputDir, err := m.guard.ValidateOutputDirForOwner(owner, outputInput)
 	if err != nil {
 		return nil, err
 	}
