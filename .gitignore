@@ -16,6 +16,12 @@ build/
 # Local test materials (not part of the repository)
 sample/
 
-# Local secrets
+# Local secrets and signing certificates (never commit)
 .env
 .env.*
+*.crt
+*.csr
+*.pem
+*.key
+*.p12
+*.pfx
