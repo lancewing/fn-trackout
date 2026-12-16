@@ -2,7 +2,7 @@
   color-scheme: light;
   font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   color: #1f2937;
-  background: #f4f6fa;
+  background: #eef1f6;
 }
 
 * {
@@ -27,8 +27,8 @@ button {
   background: #fff;
   color: #24304a;
   border-radius: 9px;
-  padding: 9px 14px;
-  font-size: 14px;
+  padding: 8px 13px;
+  font-size: 13px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -69,8 +69,8 @@ textarea {
   min-width: 0;
   border: 1px solid #d6dce6;
   border-radius: 9px;
-  padding: 9px 12px;
-  font-size: 14px;
+  padding: 8px 11px;
+  font-size: 13px;
   background: #fff;
   color: #1f2937;
 }
@@ -90,7 +90,7 @@ textarea:focus {
 .app {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 28px 28px 64px;
+  padding: 28px 30px 64px;
 }
 
 .topbar {
@@ -104,8 +104,8 @@ textarea:focus {
 
 .topbar h1 {
   margin: 0;
-  font-size: 30px;
-  letter-spacing: 1px;
+  font-size: 26px;
+  letter-spacing: 0.5px;
 }
 
 .topbar p {
@@ -123,9 +123,12 @@ textarea:focus {
 .chip {
   padding: 6px 12px;
   border-radius: 999px;
-  background: #e8ecf4;
-  color: #475569;
-  font-size: 13px;
+  border: 1px solid transparent;
+  background: #eaf0fc;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .banner {
@@ -161,25 +164,45 @@ textarea:focus {
 
 .card {
   background: #fff;
-  border: 1px solid #e3e8f0;
-  border-radius: 16px;
+  border: 1px solid #e4e8ef;
+  border-radius: 12px;
   padding: 22px;
   min-height: 360px;
-  box-shadow: 0 3px 12px rgba(31, 41, 55, 0.05);
+  box-shadow: none;
 }
 
 .card-head {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  padding: 2px 0 14px 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e4e8ef;
+}
+
+.card-head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--tone, #94a3b8);
 }
 
 .card-head h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 17px;
+  letter-spacing: 0.3px;
+  color: var(--tone, #1f2937);
 }
+
+.tone-cyan { --tone: #0e7490; }
+.tone-blue { --tone: #2563eb; }
+.tone-green { --tone: #059669; }
 
 .head-actions {
   display: flex;
@@ -189,7 +212,7 @@ textarea:focus {
 
 .muted {
   color: #7b8494;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .root-list,
@@ -209,9 +232,14 @@ textarea:focus {
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-bottom: 10px;
+  background: #f8fafc;
+  border: 1px solid #eef1f6;
+  border-radius: 10px;
+  padding: 10px;
 }
 
 .toolbar input[type="text"],
@@ -223,6 +251,123 @@ textarea:focus {
   margin: 12px 0 0;
   justify-content: flex-end;
   flex-wrap: wrap;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.file-panel {
+  border: 1px solid #e4e8ef;
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+}
+
+.browse-panel {
+  background: #f8fafc;
+  border: 1px solid #eef1f6;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.browse-panel .root-list {
+  margin-bottom: 0;
+}
+
+.flat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.flat-row input[type="text"],
+.flat-row input:not([type]) {
+  flex: 1;
+}
+
+.file-panel .file-list {
+  border: none;
+  border-radius: 0;
+  max-height: 240px;
+}
+
+.file-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: #2563eb;
+}
+
+.filter-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-field.wide {
+  flex: 1 1 100%;
+}
+
+.filter-field input {
+  flex: 1;
+  width: 100%;
+}
+
+.selection-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.selection-footer .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.selection-footer .actions {
+  justify-content: flex-end;
+}
+
+.dir-picker {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dir-picker input {
+  flex: 1;
+  min-width: 0;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.preset-row .field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.preset-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
 }
 
 .check-line {
@@ -306,18 +451,6 @@ textarea:focus {
   gap: 7px;
   font-size: 13px;
   color: #64748b;
-}
-
-.preset-block {
-  margin-bottom: 18px;
-}
-
-.preset-field {
-  gap: 9px;
-}
-
-.preset-actions {
-  margin: 12px 0 0;
 }
 
 .field-wide {

@@ -474,13 +474,12 @@ export default function App() {
     });
   };
 
-  const selectVisibleFiles = () => {
-    const visible = entries.filter((entry) => !entry.isDir);
-    setSelected((previous) => {
-      const map = new Map(previous.map((item) => [item.path, item]));
-      visible.forEach((item) => map.set(item.path, item));
-      return [...map.values()];
-    });
+  const selectVisibleFiles = async () => {
+    if (!currentDir) {
+      setError('请先浏览目录');
+      return;
+    }
+    await runScan([currentDir]);
   };
 
   const clearSelection = () => {
@@ -631,7 +630,32 @@ export default function App() {
         return merged;
       });
       if (directories[0]) loadDir(directories[0]);
-      setNotice(`已授权 ${directories.length} 个目录，请勾选要扫描的目录`);
+      setNotice(`已授权 ${directories.length} 个目录`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pickOutputDir = async () => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const chosen = await pickUserPaths({
+        directory: true,
+        multiple: false,
+        sidebarGroup: PICKER_SIDEBAR,
+        title: '选择输出目录',
+        okText: '确认选择',
+      });
+      if (chosen.length === 0) {
+        setNotice('未选择输出目录');
+        return;
+      }
+      setOutputDir(chosen[0]);
+      setNotice(`已选择输出目录：${chosen[0]}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -655,12 +679,11 @@ export default function App() {
     }
   };
 
-  const runScan = async () => {
-    if (scanRoots.length === 0) {
-      setError('请先勾选至少一个授权目录');
+  const runScan = async (paths = scanRoots) => {
+    if (paths.length === 0) {
+      setError('请先浏览目录');
       return;
     }
-    const paths = scanRoots;
     setBusy(true);
     setError('');
     setNotice('');
@@ -826,147 +849,129 @@ export default function App() {
 
       <main className="layout">
         <section className="column">
-          <div className="card">
-            <div className="card-head">
-              <h2>授权目录 / 文件浏览</h2>
-              <span className="muted">可原生授权，或浏览已授权目录</span>
+          <div className="card source-card">
+            <div className="card-head tone-cyan">
+              <h2>文件选择</h2>
+              <span className="muted">浏览目录后勾选文件，或一键选择当前目录</span>
             </div>
-            <div className="toolbar">
-              <button onClick={pickVideoFiles} disabled={busy}>
-                选择视频文件
-              </button>
-              <button onClick={pickDirectories} disabled={busy}>
-                选择授权目录
-              </button>
-              <button onClick={refreshUserFolders} disabled={busy}>
-                刷新授权
-              </button>
-            </div>
-            <div className="root-list">
-              {roots.length === 0 && (
-                <span className="muted">未检测到已授权目录，可点上方“选择授权目录”，或在应用设置中授权。</span>
-              )}
-              {roots.map((root) => (
-                <button key={root} className="root-button" onClick={() => loadDir(root)} title={root}>
-                  {basename(root) || root}
-                </button>
-              ))}
-            </div>
-            <div className="toolbar">
-              <input
-                value={currentDir}
-                onChange={(event) => setCurrentDir(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') loadDir(currentDir);
-                }}
-                placeholder="授权目录内的路径"
-                spellCheck={false}
-              />
-              <button onClick={() => loadDir(currentDir)}>打开</button>
-              <button disabled={!canGoParent} onClick={() => loadDir(parentPath)}>
-                上级
-              </button>
-            </div>
-            <div className="file-list">
-              {entries.length === 0 && <div className="empty">此目录中没有可显示的视频或子目录</div>}
-              {entries.map((entry) =>
-                entry.isDir ? (
-                  <button key={entry.path} className="file-row dir" onClick={() => loadDir(entry.path)}>
-                    <span className="marker">目录</span>
-                    <span className="file-name">{entry.name}</span>
-                  </button>
-                ) : (
-                  <label key={entry.path} className="file-row">
-                    <input
-                      type="checkbox"
-                      checked={selected.some((item) => item.path === entry.path)}
-                      onChange={() => toggleFile(entry)}
-                    />
-                    <span className="file-name">{entry.name}</span>
-                    <span className="muted">{formatBytes(entry.size)}</span>
-                  </label>
-                ),
-              )}
-            </div>
-            <div className="toolbar footer">
-              <button onClick={selectVisibleFiles} disabled={entries.length === 0}>
-                全选当前视频
-              </button>
-              <button onClick={clearSelection} disabled={selected.length === 0}>
-                清空选择
-              </button>
-              <span className="muted">已选 {selected.length} 个</span>
-            </div>
-          </div>
 
-          <div className="card">
-            <div className="card-head">
-              <h2>目录批量扫描</h2>
-              <span className="muted">请勾选要扫描的授权目录（可多选）</span>
+            <div className="file-panel">
+              <div className="browse-panel">
+                <div className="flat-row">
+                  <button onClick={pickDirectories} disabled={busy}>浏览目录</button>
+                  <button onClick={refreshUserFolders} disabled={busy}>刷新</button>
+                </div>
+                <div className="root-list">
+                  {roots.length === 0 && (
+                    <span className="muted">未检测到已授权目录，可点上方“浏览目录”授权。</span>
+                  )}
+                  {roots.map((root) => (
+                    <button key={root} className="root-button" onClick={() => loadDir(root)} title={root}>
+                      {basename(root) || root}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flat-row">
+                <input
+                  value={currentDir}
+                  onChange={(event) => setCurrentDir(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') loadDir(currentDir);
+                  }}
+                  placeholder="授权目录内的路径"
+                  spellCheck={false}
+                />
+                <button onClick={() => loadDir(currentDir)}>打开</button>
+                <button disabled={!canGoParent} onClick={() => loadDir(parentPath)}>上级</button>
+              </div>
+
+              <div className="file-list">
+                {entries.length === 0 && <div className="empty">此目录中没有可显示的视频或子目录</div>}
+                {entries.map((entry) =>
+                  entry.isDir ? (
+                    <button key={entry.path} className="file-row dir" onClick={() => loadDir(entry.path)}>
+                      <span className="marker">目录</span>
+                      <span className="file-name">{entry.name}</span>
+                    </button>
+                  ) : (
+                    <label key={entry.path} className="file-row">
+                      <input
+                        type="checkbox"
+                        checked={selected.some((item) => item.path === entry.path)}
+                        onChange={() => toggleFile(entry)}
+                      />
+                      <span className="file-name">{entry.name}</span>
+                      <span className="muted">{formatBytes(entry.size)}</span>
+                    </label>
+                  ),
+                )}
+              </div>
             </div>
-            <div className="scan-roots">
-              {roots.map((root) => (
-                <label key={root} className="check-line">
+
+            <div className="selection-footer">
+              <div className="row">
+                <label className="filter-field">
+                  <span>扩展名</span>
                   <input
-                    type="checkbox"
-                    checked={scanRoots.includes(root)}
-                    onChange={() => toggleScanRoot(root)}
+                    value={extensions}
+                    onChange={(event) => setExtensions(event.target.value)}
+                    placeholder="mp4,mkv,webm"
                   />
-                  <span title={root}>{basename(root) || root}</span>
                 </label>
-              ))}
-              {roots.length === 0 && <span className="muted">暂无可扫描目录</span>}
-            </div>
-            <div className="form-grid">
-              <label className="field">
-                <span>扩展名过滤（留空为全部）</span>
-                <input
-                  value={extensions}
-                  onChange={(event) => setExtensions(event.target.value)}
-                  placeholder="mp4,mkv,webm"
-                />
-              </label>
-              <label className="field">
-                <span>最小 MB</span>
-                <input value={minMB} onChange={(event) => setMinMB(event.target.value)} inputMode="decimal" />
-              </label>
-              <label className="field">
-                <span>最大 MB</span>
-                <input value={maxMB} onChange={(event) => setMaxMB(event.target.value)} inputMode="decimal" />
-              </label>
-              <label className="field field-wide">
-                <span>排除关键词（逗号分隔，匹配文件名）</span>
-                <input
-                  value={excludeKeywords}
-                  onChange={(event) => setExcludeKeywords(event.target.value)}
-                  placeholder="sample,preview,tmp"
-                />
-              </label>
-            </div>
-            <div className="toolbar footer">
-              <label className="check-line">
-                <input type="checkbox" checked={recursive} onChange={() => setRecursive(!recursive)} />
-                <span>包含子目录</span>
-              </label>
-              <button onClick={runScan} disabled={busy || scanRoots.length === 0}>
-                {busy ? '处理中…' : '扫描并加入选择'}
-              </button>
+                <label className="filter-field">
+                  <span>大小 MB</span>
+                  <input
+                    value={minMB ? `${minMB}${maxMB ? `-${maxMB}` : ''}` : maxMB ? `-${maxMB}` : ''}
+                    onChange={(event) => {
+                      const [min = '', max = ''] = event.target.value.split('-');
+                      setMinMB(min.trim());
+                      setMaxMB(max.trim());
+                    }}
+                    placeholder="不限"
+                    inputMode="decimal"
+                  />
+                </label>
+                <label className="check-line">
+                  <input type="checkbox" checked={recursive} onChange={() => setRecursive(!recursive)} />
+                  <span>包含子目录</span>
+                </label>
+              </div>
+              <div className="row">
+                <label className="filter-field wide">
+                  <span>排除词</span>
+                  <input
+                    value={excludeKeywords}
+                    onChange={(event) => setExcludeKeywords(event.target.value)}
+                    placeholder="sample,preview,tmp"
+                  />
+                </label>
+              </div>
+              <div className="row actions">
+                <button onClick={selectVisibleFiles} disabled={busy || entries.length === 0}>当前目录全选</button>
+                <button onClick={clearSelection} disabled={selected.length === 0}>清空选择</button>
+                <span className="muted">已选 {selected.length} 个</span>
+              </div>
             </div>
           </div>
         </section>
 
         <section className="column">
           <div className="card">
-            <div className="card-head">
+            <div className="card-head tone-blue">
               <h2>转换设置</h2>
               <span className="muted">歌名只从文件名本地推导</span>
             </div>
-            <label className="field">
+            <div className="field">
               <span>输出目录</span>
-              <input value={outputDir} onChange={(event) => setOutputDir(event.target.value)} spellCheck={false} />
-            </label>
-            <div className="preset-block">
-              <label className="field preset-field">
+              <div className="dir-picker">
+                <input value={outputDir} onChange={(event) => setOutputDir(event.target.value)} spellCheck={false} />
+                <button onClick={pickOutputDir} disabled={busy}>浏览</button>
+              </div>
+            </div>
+            <div className="preset-row">
+              <label className="field">
                 <span>预设</span>
                 <select
                   value={presets.some((item) => item.name === presetName) ? presetName : ''}
@@ -984,7 +989,7 @@ export default function App() {
                   ))}
                 </select>
               </label>
-              <div className="toolbar preset-actions">
+              <div className="preset-actions">
                 <button onClick={savePreset} disabled={busy}>
                   保存为预设
                 </button>
@@ -1184,7 +1189,7 @@ export default function App() {
           </div>
 
           <div className="card">
-            <div className="card-head">
+            <div className="card-head tone-green">
               <h2>任务队列与历史</h2>
               <div className="head-actions">
                 <span className="muted">
